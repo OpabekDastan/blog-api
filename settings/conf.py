@@ -12,6 +12,8 @@ config: Config = Config(RepositoryEnv(str(ENV_FILE_PATH)))
 ENV_ID: str = config("BLOG_ENV_ID", cast=str)
 SECRET_KEY: str = config("BLOG_SECRET_KEY", cast=str)
 
+#---------------- Redis -------------------
+REDIS_URL: str = config("BLOG_REDIS_URL", cast = str)
 # ---------- Production only ----------
 ALLOWED_HOSTS: list[str] = config("BLOG_ALLOWED_HOSTS", default="", cast=Csv())
 DB_NAME: str = config("BLOG_DB_NAME", default="blog", cast=str)

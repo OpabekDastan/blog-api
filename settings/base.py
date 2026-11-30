@@ -1,10 +1,11 @@
 """Base settings shared by every environment."""
 
+from datetime import timedelta
 from pathlib import Path
 
 from django.urls import reverse_lazy
 
-from settings.conf import SECRET_KEY  # noqa: F401
+from settings.conf import REDIS_URL, SECRET_KEY  # noqa: F401
 
 # ---------- Paths ----------
 BASE_DIR: Path = Path(__file__).resolve().parent.parent
@@ -25,7 +26,10 @@ DJANGO_APPS: list[str] = [
     "django.contrib.staticfiles",
 ]
 
-THIRD_PARTY_APPS: list[str] = []
+THIRD_PARTY_APPS: list[str] = [
+    "rest_framework",
+    "rest_framework_simplejwt",
+]
 
 # Unfold must be loaded BEFORE django.contrib.admin
 UNFOLD_APPS: list[str] = [
@@ -98,6 +102,40 @@ STATIC_ROOT: Path = BASE_DIR / "static"
 
 # ---------- Database defaults ----------
 DEFAULT_AUTO_FIELD: str = "django.db.models.BigAutoField"
+
+# ---------- REST API ----------
+REST_FRAMEWORK: dict ={
+    "DEFAULT_AUTHENTICATION_CLASSES":(
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+    ),
+    "DEFAULT_PERMISSION_CLASSES":(
+        "rest_framework.permissions.IsAuthenticated",
+    ),
+}
+
+ACCESS_TOKEN_LIFETIME: timedelta = timedelta(minutes=15)
+REFRESH_TOKEN_LIFETIME: timedelta = timedelta(days=1)
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": ACCESS_TOKEN_LIFETIME,
+    "REFRESH_TOKEN_LIFETIME" : REFRESH_TOKEN_LIFETIME,
+    "SIGNING_KEY": SECRET_KEY,
+    "AUTH_HEADER_TYPES": ("Bearer",),
+}
+
+#--------Cache-----------------
+CACHES: dict = {
+    "default":{
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": REDIS_URL,
+    }
+}
+
+# ---------- Celery ----------
+CELERY_BROKER_URL: str = REDIS_URL
+CELERY_ACCEPT_CONTENT: list[str] = ["json"]
+CELERY_TASK_SERIALIZER: str = "json"
+CELERY_TIMEZONE: str = TIME_ZONE
 
 # ---------- Logging ----------
 LOGGING: dict = {

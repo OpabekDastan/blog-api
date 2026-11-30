@@ -12,3 +12,16 @@ DATABASES: dict[str, dict] = {
         "NAME": BASE_DIR / "db.sqlite3",
     }
 }
+
+LOGGING["loggers"]={
+    "django.db.backends":{
+        "handlers": ["console"],
+        "level": "DEBUG",
+        "propagate": False,
+    },
+}
+
+#------------email only shows in the cmd
+EMAIL_BACKEND: str = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL: str = "noreply@blog.local"
+
