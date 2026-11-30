@@ -3,7 +3,7 @@
 from functools import wraps
 from typing import Callable, Any
 
-from django.db.models import Model
+from django.db.models import Model, QuerySet
 from rest_framework.request import Request as DRFRequest
 from rest_framework.serializers import Serializer
 from rest_framework.status import HTTP_400_BAD_REQUEST, HTTP_404_NOT_FOUND
@@ -11,6 +11,42 @@ from rest_framework.response import Response as DRFResponse
 from django.utils.translation import gettext as _
 
 WRITE_METHODS: tuple[str, ...] = ("POST", "PUT", "PATCH")
+
+def find_queryset_object_by_query_pk(
+    entity_name: str,
+    queryset_method: str = "get_queryset",
+) -> Callable:
+    """Find the object by primary key from the domain(URL). Answer 400 or  404 if the none"""
+
+    def decorator(func: Callable) -> Callable:
+        @wraps(func)
+        def wrapper(
+            self: Any,
+            request: DRFRequest,
+            *args: Any,
+            **kwargs: Any,
+        ) -> DRFResponse:
+            pk: str = kwargs.get("pk", "")
+            if not pk.isdigit():
+                return DRFResponse(
+                    data={
+                        "detail": f"{entity_name} ID must be a number."},
+                    status=HTTP_400_BAD_REQUEST,
+                )
+            queryset: QuerySet = getattr(self, queryset_method)(request)
+            found: Model | None = queryset.filter(pk=pk).first()
+            if found is None:
+                return DRFResponse(
+                    data={"detail": f"{entity_name} with ID {pk} not found."},
+                    status=HTTP_404_NOT_FOUND,
+                )
+
+            kwargs["object"] = queryset.get(pk=pk)
+            return func(self, request, *args, **kwargs)
+
+        return wrapper
+
+    return decorator
 
 
 def validate_serializer_data(
