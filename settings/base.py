@@ -5,7 +5,7 @@ from pathlib import Path
 
 from django.urls import reverse_lazy
 
-from settings.conf import SECRET_KEY  # noqa: F401
+from settings.conf import REDIS_URL, SECRET_KEY  # noqa: F401
 
 # ---------- Paths ----------
 BASE_DIR: Path = Path(__file__).resolve().parent.parent
@@ -121,6 +121,14 @@ SIMPLE_JWT = {
     "REFRESH_TOKEN_LIFETIME" : REFRESH_TOKEN_LIFETIME,
     "SIGNING_KEY": SECRET_KEY,
     "AUTH_HEADER_TYPES": ("Bearer",),
+}
+
+#--------Cache-----------------
+CACHES: dict = {
+    "default":{
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": REDIS_URL,
+    }
 }
 
 # ---------- Logging ----------

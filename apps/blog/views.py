@@ -14,7 +14,7 @@ from rest_framework.viewsets import ViewSet
 
 # Project modules
 from apps.abstracts.decorators import find_queryset_object_by_query_pk, validate_serializer_data
-from apps.abstracts.mixins import DRFResponseMixin
+from apps.abstracts.mixins import DRFResponseMixin, CachedListMixin
 from apps.blog.models import Category, Comment, Post, Tag
 from apps.blog.paginators import PostPagination
 from apps.blog.permission import IsAuthorOrStaffDelete
@@ -27,31 +27,35 @@ from apps.blog.serializers import (
             TagSerializer)
 from rest_framework.status import HTTP_204_NO_CONTENT, HTTP_201_CREATED
 
-class CategoryViewSet(DRFResponseMixin, ViewSet):
+LIST_CACHE_TIMEOUT = 60 * 10
+CATEGORIES_CACHE_KEY = "categories"
+TAGS_CACHE_KEY = "tags"
+
+class CategoryViewSet(CachedListMixin, ViewSet):
     """All categories, A → Z."""
 
     permission_classes = (AllowAny,)
 
     def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
-        return self.get_drf_response(
-            request=request,
-            data=Category.objects.order_by("name"),
+        return self.get_cached_list_response(
+            cache_key=CATEGORIES_CACHE_KEY,
+            queryset=Category.objects.order_by("name"),
             serializer_class=CategorySerializer,
-            many=True,
+            timeout=LIST_CACHE_TIMEOUT,
         )
 
 
-class TagViewSet(DRFResponseMixin, ViewSet):
+class TagViewSet(CachedListMixin, ViewSet):
     """All tags, A → Z."""
 
     permission_classes = (AllowAny,)
 
     def list(self, request: DRFRequest, *args: Any, **kwargs: Any) -> DRFResponse:
-        return self.get_drf_response(
-            request=request,
-            data=Tag.objects.order_by("name"),
+        return self.get_cached_list_response(
+            cache_key=TAGS_CACHE_KEY,
+            queryset=Tag.objects.order_by("name"),
             serializer_class=TagSerializer,
-            many=True,
+            timeout=LIST_CACHE_TIMEOUT,
         )
 
 
