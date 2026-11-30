@@ -27,6 +27,8 @@ from apps.blog.serializers import (
             TagSerializer)
 from rest_framework.status import HTTP_204_NO_CONTENT, HTTP_201_CREATED
 
+from apps.blog.tasks import send_new_comment_email
+
 LIST_CACHE_TIMEOUT = 60 * 10
 CATEGORIES_CACHE_KEY = "categories"
 TAGS_CACHE_KEY = "tags"
@@ -165,6 +167,8 @@ class PostViewSet(DRFResponseMixin, ViewSet):
 
         serializer: CommentSerializer = kwargs["serializer"]
         comment: Comment = serializer.save(post=post, author=request.user)
+        if post.author_id != request.user.id:
+            send_new_comment_email.delay(comment.id)
         return self.get_drf_response(
             request=request,
             data=comment,

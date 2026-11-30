@@ -131,6 +131,12 @@ CACHES: dict = {
     }
 }
 
+# ---------- Celery ----------
+CELERY_BROKER_URL: str = REDIS_URL
+CELERY_ACCEPT_CONTENT: list[str] = ["json"]
+CELERY_TASK_SERIALIZER: str = "json"
+CELERY_TIMEZONE: str = TIME_ZONE
+
 # ---------- Logging ----------
 LOGGING: dict = {
     "version": 1,

@@ -20,3 +20,8 @@ LOGGING["loggers"]={
         "propagate": False,
     },
 }
+
+#------------email only shows in the cmd
+EMAIL_BACKEND: str = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL: str = "noreply@blog.local"
+
